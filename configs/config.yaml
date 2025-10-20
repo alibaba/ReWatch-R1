@@ -1,0 +1,134 @@
+data:
+  train_files: TODO:/train_data.jsonl  # TODO: update the train data path
+  val_files: TODO:/val_data.jsonl  # TODO: update the val data path
+  prompt_key: problem
+  answer_key: answer
+  image_key: images
+  image_dir: null
+  video_key: videos
+  video_dir: null  # TODO: update the video data dir path
+  cache_dir: null  # TODO: update the cache directory, If you do not use the video tensor cache, please set it to null
+  max_prompt_length: 1100
+  video_max_tokens: 12288
+  max_response_length: 4096
+  rollout_batch_size: 7  # equivalent to verl's data.train_batch_size
+  mini_rollout_batch_size: null  # equivalent to verl's data.gen_batch_size
+  val_batch_size: 112
+  override_chat_template: null
+  shuffle: true
+  seed: 1
+  min_pixels: 100352
+  max_pixels: 100352
+  filter_overlong_prompts: true
+  video_max_frames: 192
+  video_min_frames: 4
+  fps: 2.0
+  video_max_frame_pixels: 100352
+  video_min_frame_pixels: 100352
+  video_total_pixels: 9633792
+  num_workers: 8
+
+algorithm:
+  adv_estimator: grpo
+  disable_kl: false
+  use_kl_loss: true
+  kl_penalty: low_var_kl
+  kl_coef: 1.0e-2
+  online_filtering: true  # dapo filter groups
+  filter_key: overall
+  filter_low: 0.01
+  filter_high: 0.99
+
+worker:
+  actor:
+    global_batch_size: 7  # equivalent to verl's actor.ppo_mini_batch_size
+    micro_batch_size_per_device_for_update: 1  # equivalent to verl's actor.ppo_micro_batch_size_per_gpu
+    micro_batch_size_per_device_for_experience: 1  # equivalent to verl's rollout.log_prob_micro_batch_size_per_gpu
+    ppo_epochs: 1
+    max_grad_norm: 5.0
+    padding_free: true
+    ulysses_size: 1
+    clip_ratio_low: 0.2
+    clip_ratio_high: 0.28
+    model:
+      model_path: TODO:/SFT_model_path  # TODO: update the SFT model path
+      enable_gradient_checkpointing: true
+      trust_remote_code: true
+      freeze_vision_tower: true
+    optim:
+      lr: 1.0e-5
+      weight_decay: 1.0e-2
+      strategy: adamw  # {adamw, adamw_bf16}
+      lr_warmup_steps: 0
+    fsdp:
+      enable_full_shard: false
+      enable_cpu_offload: false
+      enable_rank0_init: true
+      torch_dtype: bf16
+    offload:
+      offload_params: false  # true: more CPU memory; false: more GPU memory
+      offload_optimizer: true  # true: more CPU memory; false: more GPU memory
+
+  rollout:
+    num_video_frames: 192
+    response_length: 4096
+    n: 8
+    temperature: 0.8
+    top_p: 0.9
+    gpu_memory_utilization: 0.5
+    max_model_len: 16384
+    max_num_batched_tokens: 16384
+    enforce_eager: false
+    enable_chunked_prefill: false
+    tensor_parallel_size: 1
+    limit_images: 0
+    val_override_config:
+      temperature: 0.0
+      top_k: 1
+      n: 1
+
+  ref:
+    fsdp:
+      enable_full_shard: false
+      enable_cpu_offload: true  # true: more CPU memory; false: more GPU memory
+      enable_rank0_init: true
+    offload:
+      offload_params: true
+
+  reward:
+    reward_type: vllm_judge  # 使用vLLM判断模块
+    num_cpus: 1
+    # Judge model configuration
+    judge_model_path: TODO:/Qwen3-30B-A3B-Instruct-2507  # TODO: update the judge model path
+    judge_gpu_count: 1  # 判断模型使用的GPU数量
+    judge_gpu_memory_utilization: 0.9  # 判断模型GPU内存利用率
+    judge_max_model_len: 65536  # 判断模型最大长度 64K
+
+    format_weight: 0.5
+    use_lenient_format_reward: true
+
+    caption_data_path: TODO:/caption.json  # TODO: update the caption data path
+
+trainer:
+  total_epochs: 4
+  max_steps: null
+  
+  logger: ["console", "tensorboard"]
+  swanlab_mode: offline
+
+  nnodes: 1  # TODO: Please modify the number of nodes according to your computing device
+  n_gpus_per_node: 8
+  max_try_make_batch: 20  # -1 means no limit
+  val_freq: 20  # -1 to disable
+  val_before_train: true
+  val_only: false
+  val_generations_to_log: 10
+  save_freq: 10  # -1 to disable
+  save_limit: -1  # -1 to disable
+  save_model_only: false
+
+  project_name: rewatch_r1
+  experiment_name: rewatch_r1
+  save_checkpoint_path: TODO:/save_checkpoint_path  # TODO: update the save checkpoint path
+  
+  load_checkpoint_path: null
