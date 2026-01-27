@@ -5,9 +5,12 @@
 [![Dataset](https://img.shields.io/badge/HuggingFace-Dataset-yellow)](https://www.modelscope.cn/datasets/zcccccz/ReWatch)
 
 
-ReWatch-R1: Boosting Complex Video Reasoning in Large Vision-Language Models through Agentic Data Synthesis
+**ReWatch-R1: Boosting Complex Video Reasoning in Large Vision-Language Models through Agentic Data Synthesis**
 
 This is the official code used to train ReWatch-R1. Note that the code only contains the reinforcement learning part.
+
+## 🔥 News
+[2026/01/26] ReWatch-R1 has been accepted by ICLR 2026.
 
 ## Using ReWatch-R1 to Inference
 Use our model for video reasoning! Please use transformers==4.56.0 and qwen_vl_utils. \
