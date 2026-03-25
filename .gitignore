@@ -178,24 +178,5 @@ swanlog/
 generated_predictions.jsonl
 predictions_score.json
 
-
-
-output/
-
-*.ipynb
-
 # macOS files
 .DS_Store
-
-.ossutil_checkpoint/
-ossutil_output/
-
-test.ipynb
-test.py
-
-dataset/
-tensorboard_log
-models/
-download_model.py
-
-oss_download/
