@@ -161,7 +161,7 @@ def postprocess_data(
 ):
     """Pad or truncate data."""
     assert truncation in ["left", "right", "error"]
-    seq_length = len(input_ids)
+    seq_length = input_ids.size(-1)
     if seq_length < max_length:
         input_ids = pad_sequence_to_length(
             input_ids, max_seq_len=max_length, pad_token_id=pad_token_id, left_pad=left_pad
